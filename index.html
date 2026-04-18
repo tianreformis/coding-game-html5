@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyCode Puzzle - Game Koding Python</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0d1117;
+            --bg-card: #161b22;
+            --bg-code: #0d1117;
+            --accent-cyan: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-yellow: #d29922;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --border-color: #30363d;
+            --keyword: #ff7b72;
+            --string: #a5d6ff;
+            --function: #d2a8ff;
+            --number: #79c0ff;
+            --comment: #8b949e;
+            --operator: #ff7b72;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-primary);
+            background-image: 
+                radial-gradient(ellipse at top, #1f2428 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, #161b22 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .game-title {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .game-title span {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--function));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .level-badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+        }
+
+        .lives {
+            display: flex;
+            gap: 6px;
+        }
+
+        .heart {
+            font-size: 22px;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 0 4px rgba(248, 81, 73, 0.5));
+        }
+
+        .heart.lost {
+            opacity: 0.2;
+            filter: none;
+            transform: scale(0.8);
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--bg-card);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .question-counter {
+            font-size: 13px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .code-card {
+            background: var(--bg-code);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #21262d;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27ca40; }
+
+        .code-filename {
+            margin-left: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .code-display {
+            font-family: 'Fira Code', monospace;
+            font-size: 15px;
+            line-height: 2;
+            padding: 20px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 60px;
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--accent-cyan);
+            padding: 2px 10px;
+            border-radius: 4px;
+            border: 2px dashed var(--accent-cyan);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0 2px;
+        }
+
+        .blank:hover {
+            background: rgba(88, 166, 255, 0.25);
+            transform: scale(1.05);
+        }
+
+        .blank.filled {
+            border-style: solid;
+            background: rgba(63, 185, 80, 0.2);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .instruction {
+            text-align: center;
+            padding: 12px;
+            background: rgba(88, 166, 255, 0.1);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--accent-cyan);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        .option {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--text-secondary);
+            opacity: 0.3;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .option:hover::before {
+            background: var(--accent-cyan);
+            opacity: 1;
+        }
+
+        .option.correct {
+            border-color: var(--accent-green);
+            background: rgba(63, 185, 80, 0.1);
+        }
+
+        .option.correct::before {
+            background: var(--accent-green);
+            opacity: 1;
+            width: 6px;
+        }
+
+        .option.wrong {
+            border-color: var(--accent-red);
+            background: rgba(248, 81, 73, 0.1);
+        }
+
+        .option.wrong::before {
+            background: var(--accent-red);
+            opacity: 1;
+            width: 6px;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .explanation {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid var(--accent-cyan);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .explanation-header {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .explanation-header.correct {
+            color: var(--accent-green);
+        }
+
+        .explanation-header.wrong {
+            color: var(--accent-red);
+        }
+
+        .explanation-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-cyan), #1f6feb);
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(88, 166, 255, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .game-over-screen, .victory-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .game-over-screen h2 {
+            font-size: 42px;
+            margin-bottom: 16px;
+            color: var(--accent-red);
+        }
+
+        .victory-screen h2 {
+            font-size: 42px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .final-score {
+            font-size: 64px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin: 20px 0;
+        }
+
+        .final-score-label {
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+
+        .syntax-keyword { color: var(--keyword); }
+        .syntax-string { color: var(--string); }
+        .syntax-function { color: var(--function); }
+        .syntax-number { color: var(--number); }
+        .syntax-comment { color: var(--comment); }
+        .syntax-operator { color: var(--operator); }
+        .syntax-builtin { color: #ffa657; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="game-title">
+                <span>🐍</span>
+                <span>PyCode Puzzle</span>
+            </div>
+            <div class="stats">
+                <span class="level-badge" id="levelBadge">Level 1</span>
+                <div class="lives" id="livesContainer">
+                    <span class="heart">❤️</span>
+                    <span class="heart">❤️</span>
+                    <span class="heart">❤️</span>
+                </div>
+            </div>
+        </header>
+
+        <main id="gameArea">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 5%"></div>
+                </div>
+                <span class="question-counter" id="questionCounter">Soal 1/3</span>
+            </div>
+
+            <div class="code-card">
+                <div class="code-header">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                    <span class="code-filename">level_1.py</span>
+                </div>
+                <div class="code-display" id="codeDisplay"></div>
+            </div>
+
+            <div class="instruction" id="instruction">
+                Klik pada bagian kode yang kosong (_____) untuk memilih jawaban yang benar!
+            </div>
+
+            <div class="options-grid" id="optionsGrid"></div>
+
+            <div class="explanation hidden" id="explanation">
+                <div class="explanation-header" id="explanationHeader"></div>
+                <p class="explanation-text" id="explanationText"></p>
+                <button class="btn" id="nextBtn">Lanjut ➡️</button>
+            </div>
+        </main>
+
+        <div class="game-over-screen hidden" id="gameOverScreen">
+            <h2>Game Over!</h2>
+            <p style="color: var(--text-secondary); font-size: 16px;">Kamu sudah salah 3 kali. Mari coba lagi!</p>
+            <div class="final-score-label">Skor Akhir</div>
+            <div class="final-score" id="finalScore">0</div>
+            <button class="btn" onclick="restartGame()">Main Lagi 🔄</button>
+        </div>
+
+        <div class="victory-screen hidden" id="victoryScreen">
+            <h2>🎉 Selamat!</h2>
+            <p style="color: var(--text-secondary); font-size: 16px;">Kamu telah menyelesaikan semua 20 level!</p>
+            <div class="final-score-label">Skor Total</div>
+            <div class="final-score" id="victoryScore">0</div>
+            <button class="btn" onclick="restartGame()">Main Lagi 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const levels = [
+            {
+                level: 1,
+                title: "Dasar Print",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">print</span>(<span class="syntax-string">"Halo Dunia!"</span>)`,
+                        codePlain: 'print("Halo Dunia!")',
+                        blanks: [],
+                        options: [
+                            { text: 'print("Halo Dunia!")', correct: true, explanation: 'Fungsi print() di Python digunakan untuk menampilkan output ke layar.' },
+                            { text: 'echo "Halo Dunia!"', correct: false, explanation: 'echo adalah syntax PHP, bukan Python.' },
+                            { text: 'printf("Halo Dunia!")', correct: false, explanation: 'printf adalah syntax C/Java, bukan Python.' },
+                            { text: 'print Halo Dunia!', correct: false, explanation: 'String harus menggunakan tanda kutip.' }
+                        ],
+                        explanation: 'Fungsi print() adalah cara utama menampilkan output di Python.'
+                    },
+                    {
+                        type: "fix_error",
+                        code: `<span class="syntax-builtin">nama</span> = <span class="syntax-string">"Budi"</span>\n<span class="syntax-keyword">print</span>(____)`,
+                        codePlain: 'nama = "Budi"\nprint(?)',
+                        blanks: [{ index: 0, placeholder: 'nama' }],
+                        options: [
+                            { text: 'nama', correct: true, explanation: 'Variabel diakses langsung dengan menuliskan namanya.' },
+                            { text: '"nama"', correct: false, explanation: 'Tidak perlu tanda kutip saat mengakses variabel.' },
+                            { text: '$nama', correct: false, explanation: 'Python tidak menggunakan prefix $ seperti PHP.' },
+                            { text: '{nama}', correct: false, explanation: 'Format ini tidak digunakan di Python.' }
+                        ],
+                        explanation: 'Variabel dalam Python tidak perlu tanda $, cukup akses langsung dengan nama variabel.'
+                    },
+                    {
+                        type: "complete_code",
+                        code: `<span class="syntax-comment"># Menampilkan pesan</span>\n_____(<span class="syntax-string">"Belajar Python"</span>)`,
+                        codePlain: '# Menampilkan pesan\n___("Belajar Python")',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'print', correct: true, explanation: 'print adalah fungsi untuk menampilkan output di Python.' },
+                            { text: 'echo', correct: false, explanation: 'echo adalah syntax dari PHP.' },
+                            { text: 'write', correct: false, explanation: 'write adalah method untuk menulis file, bukan untuk print.' },
+                            { text: 'output', correct: false, explanation: 'output bukan fungsi built-in Python.' }
+                        ],
+                        explanation: 'Fungsi print() digunakan untuk menampilkan teks ke layar di Python.'
+                    }
+                ]
+            },
+            {
+                level: 2,
+                title: "Variabel & Tipe Data",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">angka</span> = <span class="syntax-number">10</span>\n<span class="syntax-keyword">print</span>(____)`,
+                        codePlain: 'angka = 10\nprint(?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'angka', correct: true, explanation: 'Untuk menampilkan nilai variabel, tulis nama variabelnya.' },
+                            { text: '"angka"', correct: false, explanation: 'Menulis "angka" akan menampilkan teks "angka", bukan nilai variabel.' },
+                            { text: '10', correct: false, explanation: 'Kita ingin menampilkan variabel angka, bukan hardcode nilai 10.' },
+                            { text: 'value(angka)', correct: false, explanation: 'Python tidak memiliki fungsi value().' }
+                        ],
+                        explanation: 'Variabel diakses dengan menuliskan nama-nya langsung tanpa tanda kutip.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">a</span> = <span class="syntax-number">5</span>\n<span class="syntax-builtin">b</span> = <span class="syntax-number">3</span>\n<span class="syntax-keyword">print</span>(a <span class="syntax-operator">+</span> b)`,
+                        codePlain: 'a = 5\nb = 3\nprint(a + b)',
+                        blanks: [],
+                        options: [
+                            { text: '8', correct: true, explanation: '5 + 3 = 8, operator + pada angka berfungsi sebagai penjumlahan.' },
+                            { text: '53', correct: false, explanation: 'Ini bukan concatenation string, tapi penjumlahan angka.' },
+                            { text: '5 + 3', correct: false, explanation: 'print() akan mengevaluasi ekspresi terlebih dahulu.' },
+                            { text: 'Error', correct: false, explanation: 'Kode ini valid dan tidak会产生 error.' }
+                        ],
+                        explanation: 'Operator + pada tipe data angka berfungsi sebagai operator penjumlahan matematika.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">x</span> = <span class="syntax-number">20</span>\n<span class="syntax-builtin">y</span> = <span class="syntax-number">4</span>\n<span class="syntax-keyword">print</span>(x <span class="syntax-operator">*</span> y)`,
+                        codePlain: 'x = 20\ny = 4\nprint(x * y)',
+                        blanks: [],
+                        options: [
+                            { text: '80', correct: true, explanation: '20 × 4 = 80, operator * adalah perkalian.' },
+                            { text: '204', correct: false, explanation: 'Ini bukan concatenation, tapi perkalian.' },
+                            { text: '24', correct: false, explanation: '20 × 4 = 80, bukan 24.' },
+                            { text: 'x * y', correct: false, explanation: 'Python akan menghitung hasilnya terlebih dahulu.' }
+                        ],
+                        explanation: 'Operator * digunakan untuk perkalian di Python.'
+                    }
+                ]
+            },
+            {
+                level: 3,
+                title: "List & Indeks",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">buah</span> = [<span class="syntax-string">"Apel"</span>, <span class="syntax-string">"Mangga"</span>, <span class="syntax-string">"Jeruk"</span>]\n<span class="syntax-keyword">print</span>(____[<span class="syntax-number">0</span>])`,
+                        codePlain: 'buah = ["Apel", "Mangga", "Jeruk"]\nprint(?[0])',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'buah', correct: true, explanation: 'buah[0] akan mengambil elemen pertama yaitu "Apel".' },
+                            { text: '"buah"', correct: false, explanation: 'Gunakan nama variabel tanpa tanda kutip.' },
+                            { text: '0', correct: false, explanation: '0 adalah indeks, bukan nama variabel.' },
+                            { text: 'Apel', correct: false, explanation: 'Akses melalui variabel dan indeks, bukan langsung nilainya.' }
+                        ],
+                        explanation: 'Indeks list di Python dimulai dari 0, jadi indeks 0 adalah elemen pertama.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">data</span> = [<span class="syntax-number">10</span>, <span class="syntax-number">20</span>, <span class="syntax-number">30</span>]\n<span class="syntax-keyword">print</span>(len(____))`,
+                        codePlain: 'data = [10, 20, 30]\nprint(len(?))',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'data', correct: true, explanation: 'len() mengembalikan jumlah elemen dalam list.' },
+                            { text: '30', correct: false, explanation: 'len() menghitung jumlah elemen, bukan nilai elemen.' },
+                            { text: '3', correct: false, explanation: 'Jawaban hasilnya 3, tapi kita memilih variabelnya dulu.' },
+                            { text: '"data"', correct: false, explanation: 'Tidak perlu tanda kutip untuk variabel.' }
+                        ],
+                        explanation: 'Fungsi len() mengembalikan jumlah элементов dalam list.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">angka</span> = [<span class="syntax-number">1</span>, <span class="syntax-number">2</span>, <span class="syntax-number">3</span>]\nangka.<span class="syntax-function">append</span>(____)`,
+                        codePlain: 'angka = [1, 2, 3]\nangka.append(?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: '4', correct: true, explanation: 'append() добавляет elemen baru di akhir list.' },
+                            { text: '4, 5, 6', correct: false, append itu menambahkan satu elemen, bukan banyak.' },
+                            { text: '[4]', correct: false, explanation: 'append(4) akan menambah angka 4, bukan list [4].' },
+                            { text: '"4"', correct: false, explanation: 'Kita menambahkan angka, bukan string.' }
+                        ],
+                        explanation: 'Metode append() menambahkan satu elemen di akhir list.'
+                    }
+                ]
+            },
+            {
+                level: 4,
+                title: "String Operations",
+                questions: [
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">text</span> = <span class="syntax-string">"python"</span>\n<span class="syntax-keyword">print</span>(text.<span class="syntax-function">upper</span>())`,
+                        codePlain: 'text = "python"\nprint(text.upper())',
+                        blanks: [],
+                        options: [
+                            { text: 'PYTHON', correct: true, explanation: '.upper() mengubah semua karakter menjadi huruf besar.' },
+                            { text: 'python', correct: false, explanation: 'upper() mengubah ke huruf besar, bukan tetap kecil.' },
+                            { text: 'Python', correct: false, explanation: 'title() yang membuat huruf pertama kapital.' },
+                            { text: 'Error', correct: false, explanation: 'Fungsi upper() valid dan tidak会产生 error.' }
+                        ],
+                        explanation: 'Method upper() mengembalikan string dalam huruf besar semua.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">nama</span> = <span class="syntax-string">"Budi"</span>\n<span class="syntax-keyword">print</span>(<span class="syntax-string">"Halo "</span> <span class="syntax-operator">+</span> ____)`,
+                        codePlain: 'nama = "Budi"\nprint("Halo " + ?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'nama', correct: true, explanation: 'Operator + bisa menggabungkan string dengan variabel string.' },
+                            { text: '"Budi"', correct: false, explanation: 'Bisa pakai variabel nama yang sudah berisi "Budi".' },
+                            { text: '{nama}', correct: false, explanation: 'Format ini digunakan di f-string, bukan concatenation biasa.' },
+                            { text: '$nama', correct: false, explanation: 'Python tidak menggunakan prefix $.' }
+                        ],
+                        explanation: 'String concatenation dengan operator + menggabungkan dua string.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">s</span> = <span class="syntax-string">"Hello World"</span>\n<span class="syntax-keyword">print</span>(s.<span class="syntax-function">split</span>())`,
+                        codePlain: 's = "Hello World"\nprint(s.split())',
+                        blanks: [],
+                        options: [
+                            { text: "['Hello', 'World']", correct: true, explanation: 'split() memecah string menjadi list berdasarkan spasi.' },
+                            { text: 'Hello World', correct: false, explanation: 'split() mengembalikan list, bukan string.' },
+                            { text: '["Hello", "World"]', correct: false, explanation: 'List di Python pakai kutip satu.' },
+                            { text: 'Error', correct: false, explanation: 'split() adalah method yang valid.' }
+                        ],
+                        explanation: 'split() tanpa argumen memecah string berdasarkan whitespace (spasi).'
+                    }
+                ]
+            },
+            {
+                level: 5,
+                title: "Loops",
+                questions: [
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">for</span> i <span class="syntax-keyword">in</span> <span class="syntax-function">range</span>(<span class="syntax-number">5</span>):\n    <span class="syntax-keyword">print</span>(i, end=<span class="syntax-string">" "</span>)`,
+                        codePlain: 'for i in range(5):\n    print(i, end=" ")',
+                        blanks: [],
+                        options: [
+                            { text: '0 1 2 3 4', correct: true, explanation: 'range(5) menghasilkan 0, 1, 2, 3, 4 (tanpa 5).' },
+                            { text: '1 2 3 4 5', correct: false, explanation: 'range(n) dimulai dari 0, bukan 1.' },
+                            { text: '0 1 2 3', correct: false, explanation: 'range(5) berhenti sebelum 5, menghasilkan 5 nilai.' },
+                            { text: '5', correct: false, explanation: 'range(5) bukan nilai tunggal.' }
+                        ],
+                        explanation: 'range(5) menghasilkan urutan 0, 1, 2, 3, 4 (tidak termasuk 5).'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">for</span> i <span class="syntax-keyword">in</span> <span class="syntax-function">range</span>(____):\n    <span class="syntax-keyword">print</span>(i)`,
+                        codePlain: 'for i in range(?):\n    print(i)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: '1, 5', correct: true, explanation: 'range(1, 5) menghasilkan 1, 2, 3, 4.' },
+                            { text: '5', correct: false, explanation: 'range(5) dimulai dari 0.' },
+                            { text: '1, 5', correct: false, syntax: 'range(1, 5)' },
+                            { text: '5, 1', correct: false, explanation: 'range(start, stop) memerlukan dua argumen.' }
+                        ],
+                        explanation: 'range(1, 5) menghasilkan angka dari 1 sampai 4 (tidak termasuk 5).'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">i</span> = <span class="syntax-number">0</span>\n<span class="syntax-keyword">while</span> i < <span class="syntax-number">3</span>:\n    <span class="syntax-keyword">print</span>(i)\n    i <span class="syntax-operator">+=</span> ____`,
+                        codePlain: 'i = 0\nwhile i < 3:\n    print(i)\n    i += ?',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: '1', correct: true, explanation: 'i += 1 sama dengan i = i + 1.' },
+                            { text: 'i++', correct: false, explanation: 'Python tidak поддерживает i++.' },
+                            { text: '++i', correct: false, explanation: 'Operator ++ tidak ada di Python.' },
+                            { text: 'i + 1', correct: false, syntax: 'i += 1' }
+                        ],
+                        explanation: 'Python tidak memiliki operator ++, gunakan += untuk increment.'
+                    }
+                ]
+            },
+            {
+                level: 6,
+                title: "Conditionals",
+                questions: [
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">x</span> = <span class="syntax-number">10</span>\n<span class="syntax-keyword">if</span> x > <span class="syntax-number">5</span>:\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"Besar"</span>)\n<span class="syntax-keyword">else</span>:\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"Kecil"</span>)`,
+                        codePlain: 'x = 10\nif x > 5:\n    print("Besar")\nelse:\n    print("Kecil")',
+                        blanks: [],
+                        options: [
+                            { text: 'Besar', correct: true, explanation: '10 > 5 adalah True, maka blok if dieksekusi.' },
+                            { text: 'Kecil', correct: false, explanation: 'Kondisi x > 5 terpenuhi karena 10 > 5.' },
+                            { text: 'BesarKecil', correct: false, explanation: 'Hanya satu блок yang dieksekusi.' },
+                            { text: 'Error', correct: false, explanation: 'Kode ini valid.' }
+                        ],
+                        explanation: 'if-else memilih salah satu блок berdasarkan kondisi boolean.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">nilai</span> = <span class="syntax-number">85</span>\n<span class="syntax-keyword">if</span> nilai >= <span class="syntax-number">90</span>:\n    grade = <span class="syntax-string">"A"</span>\n<span class="syntax-keyword">elif</span> nilai >= <span class="syntax-number">80</span>:\n    grade = <span class="syntax-string">"B"</span>\n<span class="syntax-keyword">else</span>:\n    grade = <span class="syntax-string">"C"</span>\n<span class="syntax-keyword">print</span>(____)`,
+                        codePlain: 'nilai = 85\nif nilai >= 90:\n    grade = "A"\nelif nilai >= 80:\n    grade = "B"\nelse:\n    grade = "C"\nprint(?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'grade', correct: true, explanation: '85 >= 80 tapi < 90, jadi grade = "B".' },
+                            { text: '"B"', correct: false, explanation: 'Gunakan variabel grade, bukan string hardcode.' },
+                            { text: '85', correct: false, explanation: 'Kita ingin menampilkan nilai grade, bukan nilai.' },
+                            { text: '"A"', correct: false, explanation: '85 tidak >= 90.' }
+                        ],
+                        explanation: '85 >= 80 memenuhi kondisi elif, jadi grade = "B".'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">a</span> = <span class="syntax-number">5</span>\n<span class="syntax-builtin">b</span> = <span class="syntax-number">10</span>\n<span class="syntax-keyword">if</span> a > <span class="syntax-number">3</span> <span class="syntax-keyword">and</span> b < <span class="syntax-number">20</span>:\n    <span class="syntax-keyword">print</span>(____)`,
+                        codePlain: 'a = 5\nb = 10\nif a > 3 and b < 20:\n    print(?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: '"OK"', correct: true, explanation: 'Kedua kondisi True, jadi blok dieksekusi.' },
+                            { text: 'False', correct: false, explanation: 'Kondisi True, bukan False.' },
+                            { text: 'Error', correct: false, explanation: 'Kode ini valid.' },
+                            { text: 'Nothing', correct: false, explanation: 'print("OK") akan menampilkan OK.' }
+                        ],
+                        explanation: 'a > 3 (True) AND b < 20 (True) = True, jadi blok dieksekusi.'
+                    }
+                ]
+            },
+            {
+                level: 7,
+                title: "List Operations",
+                questions: [
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">angka</span> = [<span class="syntax-number">3</span>, <span class="syntax-number">1</span>, <span class="syntax-number">4</span>, <span class="syntax-number">1</span>, <span class="syntax-number">5</span>]\nangka.<span class="syntax-function">sort</span>()\n<span class="syntax-keyword">print</span>(angka)`,
+                        codePlain: 'angka = [3, 1, 4, 1, 5]\nangka.sort()\nprint(angka)',
+                        blanks: [],
+                        options: [
+                            { text: '[1, 1, 3, 4, 5]', correct: true, explanation: 'sort() mengurutkan list secara ascending (kecil ke besar).' },
+                            { text: '[3, 1, 4, 1, 5]', correct: false, explanation: 'sort() mengubah list, tidak mengembalikan list baru.' },
+                            { text: '[5, 4, 3, 1, 1]', correct: false, explanation: 'sort(reverse=True) diperlukan untuk descending.' },
+                            { text: 'Error', correct: false, explanation: 'sort() adalah method yang valid untuk list.' }
+                        ],
+                        explanation: 'Method sort() mengurutkan list secara in-place (mengubah list asli).'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">data</span> = [<span class="syntax-number">1</span>, <span class="syntax-number">2</span>, <span class="syntax-number">3</span>]\n<span class="syntax-keyword">print</span>(data[<span class="syntax-number">1</span>:<span class="syntax-number">3</span>])`,
+                        codePlain: 'data = [1, 2, 3]\nprint(data[1:3])',
+                        blanks: [],
+                        options: [
+                            { text: '[2, 3]', correct: true, explanation: 'Slice [1:3] mengambil indeks 1 dan 2 (tidak termasuk 3).' },
+                            { text: '[1, 2]', correct: false, explanation: 'Indeks 3 tidak termasuk dalam slice.' },
+                            { text: '[1, 2, 3]', correct: false, explanation: 'Slice [1:3] tidak termasuk indeks 0.' },
+                            { text: '[1, 3]', correct: false, explanation: 'Slice mengambil rentang berurut.' }
+                        ],
+                        explanation: 'Slicing [1:3] mengambil elemen dari indeks 1 sampai 2 (tidak termasuk 3).'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">a</span> = [<span class="syntax-number">1</span>, <span class="syntax-number">2</span>]\n<span class="syntax-builtin">b</span> = [<span class="syntax-number">3</span>, <span class="syntax-number">4</span>]\n<span class="syntax-builtin">c</span> = a <span class="syntax-operator">+</span> b\n<span class="syntax-keyword">print</span>(____)`,
+                        codePlain: 'a = [1, 2]\nb = [3, 4]\nc = a + b\nprint(?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'c', correct: true, explanation: 'Operator + menggabungkan dua list menjadi satu.' },
+                            { text: 'a + b', correct: false, explanation: 'Kita sudah simpan ke variabel c.' },
+                            { text: '[1, 2, 3, 4]', correct: false, explanation: 'Gunakan variabel c untuk akses.' },
+                            { text: 'ab', correct: false, explanation: 'List concatenation menghasilkan list, bukan string.' }
+                        ],
+                        explanation: 'Operator + pada list menggabungkan (concatenate) dua list.'
+                    }
+                ]
+            },
+            {
+                level: 8,
+                title: "Dictionary",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">siswa</span> = {<span class="syntax-string">"nama"</span>: <span class="syntax-string">"Budi"</span>, <span class="syntax-string">"usia"</span>: <span class="syntax-number">20</span>}\n<span class="syntax-keyword">print</span>(____[<span class="syntax-string">"nama"</span>])`,
+                        codePlain: 'siswa = {"nama": "Budi", "usia": 20}\nprint(?["nama"])',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'siswa', correct: true, explanation: 'Akses dictionary dengan menggunakan key dalam tanda kutip.' },
+                            { text: '"siswa"', correct: false, explanation: 'Gunakan nama variabel, bukan string.' },
+                            { text: 'Budi', correct: false, explanation: 'Akses melalui variabel dan key.' },
+                            { text: 'nama', correct: false, explanation: 'nama adalah key, perlu variabel dictionary.' }
+                        ],
+                        explanation: 'Dictionary diakses menggunakan key dalam tanda kurung siku.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">data</span> = {<span class="syntax-string">"a"</span>: <span class="syntax-number">1</span>, <span class="syntax-string">"b"</span>: <span class="syntax-number">2</span>}\n<span class="syntax-keyword">print</span>(data.<span class="syntax-function">keys</span>())`,
+                        codePlain: 'data = {"a": 1, "b": 2}\nprint(data.keys())',
+                        blanks: [],
+                        options: [
+                            { text: 'dict_keys(["a", "b"])', correct: true, explanation: 'keys() mengembalikan semua kunci sebagai dict_keys object.' },
+                            { text: '["a", "b"]', correct: false, explanation: 'Hasilnya adalah dict_keys, bukan list biasa.' },
+                            { text: '["a", "b"]', correct: false, format: 'dict_keys' },
+                            { text: 'a, b', correct: false, explanation: 'Format ini tidak tepat.' }
+                        ],
+                        explanation: 'Method keys() mengembalikan semua key dalam dictionary.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">d</span> = {<span class="syntax-string">"nama"</span>: <span class="syntax-string">"Ani"</span>}\nd[____] = <span class="syntax-number">21</span>\n<span class="syntax-keyword">print</span>(d)`,
+                        codePlain: 'd = {"nama": "Ani"}\nd[?] = 21\nprint(d)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: '"usia"', correct: true, explanation: 'Menambahkan key "usia" dengan nilai 21.' },
+                            { text: "'usia'", correct: false, explanation: 'Kutip satu juga bisa, tapi lebih konsisten pake kutip dua.' },
+                            { text: 'usia', correct: false, explanation: 'Key harus string, perlu tanda kutip.' },
+                            { text: 'usia', correct: false, syntax: 'd["usia"] = 21' }
+                        ],
+                        explanation: 'Menambahkan key baru ke dictionary dengan assignment.'
+                    }
+                ]
+            },
+            {
+                level: 9,
+                title: "Functions",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">def</span> <span class="syntax-function">sapa</span>(____):\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"Halo "</span> + nama)`,
+                        codePlain: 'def sapa(?):\n    print("Halo " + nama)',
+                        blanks: [{ index: 0, placeholder: 'nama' }],
+                        options: [
+                            { text: 'nama', correct: true, explanation: 'Parameter fungsi ditulis dalam tanda kurung.' },
+                            { text: '"nama"', correct: false, explanation: 'Parameter tidak pakai tanda kutip.' },
+                            { text: '(nama)', correct: false, explanation: 'Parameter ditulis langsung setelah nama fungsi.' },
+                            { text: '$nama', correct: false, explanation: 'Python tidak menggunakan prefix $.' }
+                        ],
+                        explanation: 'Parameter fungsi didefinisikan dalam tanda kurung setelah nama fungsi.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">def</span> <span class="syntax-function">tambah</span>(a, b):\n    <span class="syntax-keyword">return</span> ____\n\n<span class="syntax-keyword">print</span>(tambah(3, 4))`,
+                        codePlain: 'def tambah(a, b):\n    return ?\n\nprint(tambah(3, 4))',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'a + b', correct: true, explanation: 'return mengembalikan hasil penjumlahan a + b.' },
+                            { text: '"a + b"', correct: false, explanation: 'return mengembalikan ekspresi, bukan string.' },
+                            { text: 'a + b', correct: false, syntax: 'return a + b' },
+                            { text: 'a + b', correct: false, semantics: 'menjumlahkan dua parameter' }
+                        ],
+                        explanation: 'Statement return mengembalikan nilai dari fungsi ke pemanggilnya.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">def</span> <span class="syntax-function">kuadrat</span>(x):\n    <span class="syntax-keyword">return</span> x <span class="syntax-operator">*</span> x\n\n<span class="syntax-keyword">print</span>(kuadrat(<span class="syntax-number">5</span>))`,
+                        codePlain: 'def kuadrat(x):\n    return x * x\n\nprint(kuadrat(5))',
+                        blanks: [],
+                        options: [
+                            { text: '25', correct: true, explanation: '5 × 5 = 25, fungsi mengembalikan kuadrat dari input.' },
+                            { text: '10', correct: false, explanation: 'Bukan 5 + 5, tapi 5 × 5.' },
+                            { text: '5', correct: false, explanation: 'return mengembalikan hasil perkalian.' },
+                            { text: 'Error', correct: false, explanation: 'Fungsi ini valid.' }
+                        ],
+                        explanation: 'Fungsi kuadrat mengembalikan x * x, jadi 5 × 5 = 25.'
+                    }
+                ]
+            },
+            {
+                level: 10,
+                title: "Lambda & Default Params",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">f</span> = <span class="syntax-keyword">lambda</span> x: x <span class="syntax-operator">*</span> <span class="syntax-number">2</span>\n<span class="syntax-keyword">print</span>(____(<span class="syntax-number">5</span>))`,
+                        codePlain: 'f = lambda x: x * 2\nprint(?(5))',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'f', correct: true, explanation: 'Lambda disimpan ke variabel f, dipanggil seperti fungsi.' },
+                            { text: 'lambda', correct: false, explanation: 'lambda adalah keyword, bukan untuk memanggil.' },
+                            { text: 'x', correct: false, explanation: 'x adalah parameter, bukan pemanggil.' },
+                            { text: 'x * 2', correct: false, explanation: 'Gunakan variabel f untuk memanggil lambda.' }
+                        ],
+                        explanation: 'Lambda function bisa disimpan ke variabel dan dipanggil seperti fungsi biasa.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">def</span> <span class="syntax-function">halo</span>(nama=<span class="syntax-string">"User"</span>):\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"Halo "</span> + nama)\n\n<span class="syntax-function">halo</span>()`,
+                        codePlain: 'def halo(nama="User"):\n    print("Halo " + nama)\n\nhalo()',
+                        blanks: [],
+                        options: [
+                            { text: 'Halo User', correct: true, explanation: 'Parameter nama默认值 "User" digunakan karena tidak ada argumen.' },
+                            { text: 'Halo', correct: false, explanation: 'String "User" akan digabungkan.' },
+                            { text: 'Error', correct: false, explanation: 'Default parameter valid di Python.' },
+                            { text: 'None', correct: false, explanation: 'Print akan menampilkan string, bukan None.' }
+                        ],
+                        explanation: 'Default parameter digunakan ketika argumen tidak diberikan.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">kali</span> = <span class="syntax-keyword">lambda</span> a, b: a <span class="syntax-operator">*</span> b\n<span class="syntax-keyword">print</span>(kali(<span class="syntax-number">4</span>, <span class="syntax-number">5</span>))`,
+                        codePlain: 'kali = lambda a, b: a * b\nprint(kali(4, 5))',
+                        blanks: [],
+                        options: [
+                            { text: '20', correct: true, explanation: 'Lambda mengalikan a dan b, 4 × 5 = 20.' },
+                            { text: '9', correct: false, explanation: 'Ini perkalian, bukan penjumlahan 4 + 5.' },
+                            { text: '45', correct: false, explanation: 'Format salah, 4 × 5 = 20.' },
+                            { text: 'Error', correct: false, explanation: 'Lambda dengan 2 parameter valid.' }
+                        ],
+                        explanation: 'Lambda bisa menerima multiple parameters.'
+                    }
+                ]
+            },
+            {
+                level: 11,
+                title: "List Comprehension",
+                questions: [
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">angka</span> = [<span class="syntax-number">1</span>, <span class="syntax-number">2</span>, <span class="syntax-number">3</span>, <span class="syntax-number">4</span>, <span class="syntax-number">5</span>]\n<span class="syntax-builtin">genap</span> = [x <span class="syntax-keyword">for</span> x <span class="syntax-keyword">in</span> angka <span class="syntax-keyword">if</span> x % <span class="syntax-number">2</span> == <span class="syntax-number">0</span>]\n<span class="syntax-keyword">print</span>(genap)`,
+                        codePlain: 'angka = [1, 2, 3, 4, 5]\ngenap = [x for x in angka if x % 2 == 0]\nprint(genap)',
+                        blanks: [],
+                        options: [
+                            { text: '[2, 4]', correct: true, explanation: 'List comprehension memfilter angka genap (x % 2 == 0).' },
+                            { text: '[1, 3, 5]', correct: false, explanation: 'Ini angka ganjil, bukan genap.' },
+                            { text: '[1, 2, 3, 4, 5]', correct: false, explanation: 'Filter diterapkan, tidak semua elemen.' },
+                            { text: 'Error', correct: false, explanation: 'List comprehension valid di Python.' }
+                        ],
+                        explanation: 'List comprehension dengan kondisi if memfilter elemen yang memenuhi kondisi.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-builtin">data</span> = [<span class="syntax-number">1</span>, <span class="syntax-number">2</span>, <span class="syntax-number">3</span>]\n<span class="syntax-builtin">kuadrat</span> = [x<span class="syntax-operator">**</span><span class="syntax-number">2</span> <span class="syntax-keyword">for</span> x <span class="syntax-keyword">in</span> ____]\n<span class="syntax-keyword">print</span>(kuadrat)`,
+                        codePlain: 'data = [1, 2, 3]\nkuadrat = [x**2 for x in ?]\nprint(kuadrat)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'data', correct: true, explanation: 'List comprehension iterate over variabel data.' },
+                            { text: '[1, 2, 3]', correct: false, explanation: 'Bisa tapi lebih baik gunakan variabel.' },
+                            { text: 'range(3)', correct: false, explanation: 'Ini akan menghasilkan [0, 1, 4], bukan [1, 4, 9].' },
+                            { text: 'x', correct: false, explanation: 'x adalah variabel loop, bukan iterable.' }
+                        ],
+                        explanation: 'Bagian after "for" harus berupa iterable (list, range, dll).'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">kata</span> = [<span class="syntax-string">"halo"</span>, <span class="syntax-string">"apa"</span>, <span class="syntax-string">"kabar"</span>]\n<span class="syntax-builtin">besar</span> = [x.<span class="syntax-function">capitalize</span>() <span class="syntax-keyword">for</span> x <span class="syntax-keyword">in</span> kata]\n<span class="syntax-keyword">print</span>(besar)`,
+                        codePlain: 'kata = ["halo", "apa", "kabar"]\nbesar = [x.capitalize() for x in kata]\nprint(besar)',
+                        blanks: [],
+                        options: [
+                            { text: "['Halo', 'Apa', 'Kabar']", correct: true, explanation: 'capitalize() membuat huruf pertama kapital.' },
+                            { text: "['HALO', 'APA', 'KABAR']", correct: false, explanation: 'upper() yang membuat semua besar.' },
+                            { text: "['halo', 'apa', 'kabar']", correct: false, explanation: 'capitalize() mengubah huruf pertama.' },
+                            { text: 'Error', correct: false, explanation: 'Method capitalize() valid.' }
+                        ],
+                        explanation: 'capitalize() mengembalikan string dengan huruf pertama kapital.'
+                    }
+                ]
+            },
+            {
+                level: 12,
+                title: "Error Handling",
+                questions: [
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">try</span>:\n    x = <span class="syntax-number">10</span> / <span class="syntax-number">0</span>\n<span class="syntax-keyword">except</span> <span class="syntax-function">ZeroDivisionError</span>:\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"Error"</span>)`,
+                        codePlain: 'try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    print("Error")',
+                        blanks: [],
+                        options: [
+                            { text: 'Error', correct: true, explanation: 'ZeroDivisionError ditangkap oleh except block.' },
+                            { text: 'Infinity', correct: false, explanation: 'Python menunjukkan ZeroDivisionError.' },
+                            { text: '10', correct: false, explanation: 'Pembagian dengan 0会产生 error.' },
+                            { text: '0', correct: false, explanation: 'Division by zero tidak menghasilkan 0.' }
+                        ],
+                        explanation: 'try-except menangkap error ZeroDivisionError dan menjalankan blok except.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">try</span>:\n    x = <span class="syntax-function">int</span>(<span class="syntax-string">"abc"</span>)\n<span class="syntax-keyword">except</span> ____:\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"Gagal"</span>)`,
+                        codePlain: 'try:\n    x = int("abc")\nexcept ?:\n    print("Gagal")',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'ValueError', correct: true, explanation: 'int() gagal mengkonversi "abc" karena bukan angka valid.' },
+                            { text: 'TypeError', correct: false, explanation: 'TypeError untuk tipe data yang tidak cocok.' },
+                            { text: 'Error', correct: false, explanation: 'Gunakan nama exception spesifik.' },
+                            { text: 'Exception', correct: false, explanation: 'Bisa tapi lebih spesifik pakai ValueError.' }
+                        ],
+                        explanation: 'ValueError terjadi ketika operasi menerima argumen dengan tipe yang benar tapi nilai yang salah.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">try</span>:\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"A"</span>)\n<span class="syntax-keyword">finally</span>:\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"B"</span>)`,
+                        codePlain: 'try:\n    print("A")\nfinally:\n    print("B")',
+                        blanks: [],
+                        options: [
+                            { text: 'A B', correct: true, explanation: 'Blok finally SELALU dieksekusi, setelah try berhasil.' },
+                            { text: 'A', correct: false, explanation: 'finally juga dieksekusi setelah try.' },
+                            { text: 'B', correct: false, explanation: 'try dieksekusi dulu, baru finally.' },
+                            { text: 'Error', correct: false, explanation: 'Kode ini valid.' }
+                        ],
+                        explanation: 'Blok finally selalu dieksekusi, baik ada exception atau tidak.'
+                    }
+                ]
+            },
+            {
+                level: 13,
+                title: "OOP - Classes",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">class</span> <span class="syntax-function">Mobil</span>:\n    <span class="syntax-keyword">def</span> <span class="syntax-function">__init__</span>(____, merek):\n        self.merek = merek\n\n<span class="syntax-builtin">mobil</span> = <span class="syntax-function">Mobil</span>(<span class="syntax-string">"Toyota"</span>)`,
+                        codePlain: 'class Mobil:\n    def __init__(?, merek):\n        self.merek = merek\n\nmobil = Mobil("Toyota")',
+                        blanks: [{ index: 0, placeholder: 'self' }],
+                        options: [
+                            { text: 'self', correct: true, explanation: 'self adalah parameter pertama yang merujuk ke instance objek.' },
+                            { text: 'this', correct: false, explanation: 'self bukan this, itu di Java/C++.' },
+                            { text: 'mobil', correct: false, explanation: 'Gunakan self sebagai parameter pertama.' },
+                            { text: 'cls', correct: false, explanation: 'cls digunakan di classmethod, bukan __init__.' }
+                        ],
+                        explanation: 'Parameter self dalam __init__ merujuk ke objek yang sedang dibuat.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">class</span> <span class="syntax-function">Hewan</span>:\n    <span class="syntax-keyword">def</span> <span class="syntax-function">suara</span>(self):\n        <span class="syntax-keyword">print</span>(<span class="syntax-string">"Suara"</span>)\n\n<span class="syntax-builtin">kucing</span> = <span class="syntax-function">Hewan</span>()\nkucing.<span class="syntax-function">suara</span>()`,
+                        codePlain: 'class Hewan:\n    def suara(self):\n        print("Suara")\n\nkucing = Hewan()\nkucing.suara()',
+                        blanks: [],
+                        options: [
+                            { text: 'Suara', correct: true, explanation: 'Method dipanggil menggunakan objek.instance().' },
+                            { text: 'Error', correct: false, explanation: 'Panggilan method valid.' },
+                            { text: 'Hewan', correct: false, explanation: 'Method suara() dipanggil, bukan __str__.' },
+                            { text: 'None', correct: false, explanation: 'print() menampilkan output, bukan mengembalikan None.' }
+                        ],
+                        explanation: 'Method dalam class dipanggil dengan syntax objek.method().'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">class</span> <span class="syntax-function">Person</span>:\n    name = <span class="syntax-string">"Guest"</span>\n    <span class="syntax-keyword">@classmethod</span>\n    <span class="syntax-keyword">def</span> <span class="syntax-function">setName</span>(cls, nama):\n        cls.name = nama\n\n<span class="syntax-function">Person</span>.<span class="syntax-function">setName</span>(____)`,
+                        codePlain: 'class Person:\n    name = "Guest"\n    @classmethod\n    def setName(cls, nama):\n        cls.name = nama\n\nPerson.setName(?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: '"John"', correct: true, explanation: 'Classmethod dipanggil dengan Class.method(args).' },
+                            { text: 'self', correct: false, explanation: 'self untuk instance method, cls untuk classmethod.' },
+                            { text: 'Person', correct: false, explanation: 'Person sudah di referensi oleh cls di dalam method.' },
+                            { text: 'cls', correct: false, explanation: 'cls adalah parameter, bukan argumen.' }
+                        ],
+                        explanation: 'Classmethod dipanggil pada class, bukan instance.'
+                    }
+                ]
+            },
+            {
+                level: 14,
+                title: "Inheritance & Properties",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">class</span> <span class="syntax-function">Hewan</span>:\n    <span class="syntax-keyword">pass</span>\n\n<span class="syntax-keyword">class</span> <span class="syntax-function">Kucing</span>(____):\n    <span class="syntax-keyword">pass</span>`,
+                        codePlain: 'class Hewan:\n    pass\n\nclass Kucing(?):\n    pass',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'Hewan', correct: true, explanation: 'Kucing mewarisi dari Hewan menggunakan括号.' },
+                            { text: '"Hewan"', correct: false, explanation: 'Tidak perlu tanda kutip untuk nama class.' },
+                            { text: 'extends Hewan', correct: false, explanation: 'Python pakai括号, bukan extends.' },
+                            { text: ':', correct: false, explanation: 'Perlu nama class dalam parentheses.' }
+                        ],
+                        explanation: 'Inheritance di Python menggunakan括号 dengan nama parent class.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">class</span> <span class="syntax-function">User</span>:\n    <span class="syntax-keyword">def</span> <span class="syntax-function">__init__</span>(self, name):\n        self._name = name\n    \n    <span class="syntax-keyword">@property</span>\n    <span class="syntax-keyword">def</span> <span class="syntax-function">name</span>(self):\n        <span class="syntax-keyword">return</span> self._name\n\n<span class="syntax-builtin">u</span> = <span class="syntax-function">User</span>(<span class="syntax-string">"Budi"</span>)\n<span class="syntax-keyword">print</span>(u.name)`,
+                        codePlain: 'class User:\n    def __init__(self, name):\n        self._name = name\n    \n    @property\n    def name(self):\n        return self._name\n\nu = User("Budi")\nprint(u.name)',
+                        blanks: [],
+                        options: [
+                            { text: 'Budi', correct: true, explanation: '@property membuat method bisa diakses seperti atribut.' },
+                            { text: '_name', correct: false, explanation: 'property name mengembalikan self._name.' },
+                            { text: 'Error', correct: false, explanation: '@property valid di Python.' },
+                            { text: 'User', correct: false, explanation: 'Kita memanggil u.name, bukan u.' }
+                        ],
+                        explanation: '@property memungkinkan method diakses seperti atribut (tanpa parentheses).'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">class</span> <span class="syntax-function">Hitung</span>:\n    total = <span class="syntax-number">0</span>\n    \n    <span class="syntax-keyword">@classmethod</span>\n    <span class="syntax-keyword">def</span> <span class="syntax-function">tambah</span>(____, nilai):\n        cls.total += nilai\n\n<span class="syntax-function">Hitung</span>.<span class="syntax-function">tambah</span>(<span class="syntax-number">10</span>)`,
+                        codePlain: 'class Hitung:\n    total = 0\n    \n    @classmethod\n    def tambah(?, nilai):\n        cls.total += nilai\n\nHitung.tambah(10)',
+                        blanks: [{ index: 0, placeholder: 'cls' }],
+                        options: [
+                            { text: 'cls', correct: true, explanation: 'classmethod menerima cls sebagai parameter pertama.' },
+                            { text: 'self', correct: false, explanation: 'classmethod menggunakan cls, bukan self.' },
+                            { text: 'Hitung', correct: false, explanation: 'Gunakan cls di dalam method.' },
+                            { text: 'total', correct: false, explanation: 'cls adalah parameter untuk akses class variable.' }
+                        ],
+                        explanation: 'classmethod menerima parameter cls yang merujuk ke class itu sendiri.'
+                    }
+                ]
+            },
+            {
+                level: 15,
+                title: "Decorators & Generators",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">def</span> <span class="syntax-function">decorator</span>(func):\n    <span class="syntax-keyword">def</span> <span class="syntax-function">wrapper</span>(*args, **kwargs):\n        <span class="syntax-keyword">return</span> func(*args, **kwargs)\n    <span class="syntax-keyword">return</span> wrapper\n\n@____\n<span class="syntax-keyword">def</span> <span class="syntax-function">halo</span>():\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"Halo"</span>)`,
+                        codePlain: 'def decorator(func):\n    def wrapper(*args, **kwargs):\n        return func(*args, **kwargs)\n    return wrapper\n\n@?\ndef halo():\n    print("Halo")',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'decorator', correct: true, syntax: '@decorator' },
+                            { text: 'wrapper', correct: false, explanation: 'wrapper adalah fungsi dalam decorator.' },
+                            { text: 'func', correct: false, explanation: 'func adalah parameter wrapper.' },
+                            { text: 'def', correct: false, explanation: 'Decorator применен dengan @nama.' }
+                        ],
+                        explanation: 'Decorator применен dengan menulis @nama_decorator di atas fungsi.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">def</span> <span class="syntax-function">generator</span>():\n    <span class="syntax-keyword">yield</span> <span class="syntax-number">1</span>\n    <span class="syntax-keyword">yield</span> <span class="syntax-number">2</span>\n\n<span class="syntax-builtin">g</span> = <span class="syntax-function">generator</span>()\n<span class="syntax-keyword">print</span>(<span class="syntax-function">next</span>(g))`,
+                        codePlain: 'def generator():\n    yield 1\n    yield 2\n\ng = generator()\nprint(next(g))',
+                        blanks: [],
+                        options: [
+                            { text: '1', correct: true, explanation: 'yield membuat fungsi menjadi generator, next() mengambil nilai berikutnya.' },
+                            { text: 'Error', correct: false, explanation: 'Generator valid di Python.' },
+                            { text: '[1, 2]', correct: false, explanation: 'next() mengambil satu nilai per pemanggilan.' },
+                            { text: 'None', correct: false, explanation: 'yield mengembalikan nilai.' }
+                        ],
+                        explanation: 'Fungsi dengan yield menjadi generator. next() mengambil nilai dari yield.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">from</span> <span class="syntax-builtin">functools</span> <span class="syntax-keyword">import</span> <span class="syntax-function">lru_cache</span>\n\n@lru_cache(<span class="syntax-function">maxsize</span>=<span class="syntax-number">None</span>)\n<span class="syntax-keyword">def</span> <span class="syntax-function">fib</span>(n):\n    <span class="syntax-keyword">if</span> n <= <span class="syntax-number">1</span>: <span class="syntax-keyword">return</span> n\n    <span class="syntax-keyword">return</span> fib(n-<span class="syntax-number">1</span>) + fib(n-<span class="syntax-number">2</span>)`,
+                        blanks: [],
+                        options: [
+                            { text: '@lru_cache(maxsize=None)', correct: true, explanation: 'Decorator ini memoizes hasil fungsi untuk optimize.' },
+                            { text: '@cache', correct: false, explanation: '@cache ada di Python 3.9+, tapi lru_cache lebih umum.' },
+                            { text: '@memoize', correct: false, explanation: 'memoize bukan decorator builtin.' },
+                            { text: '@cached', correct: false, explanation: 'cached bukan decorator builtin.' }
+                        ],
+                        explanation: '@lru_cache adalah decorator untuk memoization - menyimpan hasil pemanggilan fungsi.'
+                    }
+                ]
+            },
+            {
+                level: 16,
+                title: "File & Context Manager",
+                questions: [
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">with</span> <span class="syntax-function">open</span>(<span class="syntax-string">"test.txt"</span>, <span class="syntax-string">"w"</span>) <span class="syntax-keyword">as</span> f:\n    f.<span class="syntax-function">write</span>(<span class="syntax-string">"Halo"</span>)\n\n<span class="syntax-keyword">print</span>(<span class="syntax-string">"Selesai"</span>)`,
+                        codePlain: 'with open("test.txt", "w") as f:\n    f.write("Halo")\n\nprint("Selesai")',
+                        blanks: [],
+                        options: [
+                            { text: 'Selesai', correct: true, explanation: 'Context manager menutup file secara otomatis setelah blok.' },
+                            { text: 'Error', correct: false, explanation: 'with memastikan file ditutup otomatis.' },
+                            { text: 'Halo', correct: false, explanation: 'Isi file ditulis, tapi tidak otomatis diprint.' },
+                            { text: 'None', correct: false, explanation: 'print("Selesai") ditampilkan.' }
+                        ],
+                        explanation: 'Context manager (with) memastikan resource ditutup otomatis setelah digunakan.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">import</span> <span class="syntax-function">json</span>\n\n<span class="syntax-builtin">data</span> = {<span class="syntax-string">"nama"</span>: <span class="syntax-string">"Budi"</span>}\n<span class="syntax-builtin">json_str</span> = json.<span class="syntax-function">dumps</span>(____)`,
+                        codePlain: 'import json\n\ndata = {"nama": "Budi"}\njson_str = json.dumps(?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'data', correct: true, explanation: 'json.dumps() mengkonversi dictionary ke JSON string.' },
+                            { text: '"nama": "Budi"', correct: false, explanation: 'Gunakan variabel data.' },
+                            { text: '{"nama": "Budi"}', correct: false, explanation: 'json.dumps menghasilkan string ini.' },
+                            { text: 'json', correct: false, explanation: 'json.dumps menerima dictionary sebagai argumen.' }
+                        ],
+                        explanation: 'json.dumps() mengkonversi Python dict menjadi JSON string.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">import</span> <span class="syntax-function">os</span>\n<span class="syntax-builtin">path</span> = <span class="syntax-string">"file.txt"</span>\n<span class="syntax-keyword">if</span> os.<span class="syntax-function">path</span>.<span class="syntax-function">exists</span>(path):\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"Ada"</span>)\n<span class="syntax-keyword">else</span>:\n    <span class="syntax-keyword">print</span>(<span class="syntax-string">"Tidak Ada"</span>)`,
+                        codePlain: 'import os\npath = "file.txt"\nif os.path.exists(path):\n    print("Ada")\nelse:\n    print("Tidak Ada")',
+                        blanks: [],
+                        options: [
+                            { text: 'Tidak Ada', correct: true, explanation: 'File tidak ada, os.path.exists() mengembalikan False.' },
+                            { text: 'Ada', correct: false, explanation: 'File tidak ada di sistem.' },
+                            { text: 'Error', correct: false, explanation: 'Kode ini valid.' },
+                            { text: 'None', correct: false, explanation: 'exists() mengembalikan boolean.' }
+                        ],
+                        explanation: 'os.path.exists() mengembalikan True jika path ada, False jika tidak.'
+                    }
+                ]
+            },
+            {
+                level: 17,
+                title: "Dataclasses & Enum",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">from</span> <span class="syntax-builtin">dataclasses</span> <span class="syntax-keyword">import</span> <span class="syntax-function">dataclass</span>\n\n@____\n<span class="syntax-keyword">class</span> <span class="syntax-function">Person</span>:\n    nama: str\n    usia: int = <span class="syntax-number">0</span>`,
+                        codePlain: 'from dataclasses import dataclass\n\n@?\nclass Person:\n    nama: str\n    usia: int = 0',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'dataclass', correct: true, explanation: '@dataclass otomatis membuat __init__, __repr__, __eq__.' },
+                            { text: 'class', correct: false, explanation: 'class sudah ada, perlu decorator.' },
+                            { text: 'record', correct: false, explanation: 'dataclass bukan record di Python.' },
+                            { text: 'model', correct: false, explanation: 'Gunakan @dataclass.' }
+                        ],
+                        explanation: '@dataclass adalah decorator yang otomatis membuat method special.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">from</span> <span class="syntax-builtin">enum</span> <span class="syntax-keyword">import</span> <span class="syntax-function">Enum</span>\n\n<span class="syntax-keyword">class</span> <span class="syntax-function">Warna</span>(<span class="syntax-function">Enum</span>):\n    MERAH = <span class="syntax-string">"#FF0000"</span>\n    HIJAU = <span class="syntax-string">"#00FF00"</span>\n\n<span class="syntax-keyword">print</span>(Warna.MERAH.<span class="syntax-function">value</span>)`,
+                        codePlain: 'from enum import Enum\n\nclass Warna(Enum):\n    MERAH = "#FF0000"\n    HIJAU = "#00FF00"\n\nprint(Warna.MERAH.value)',
+                        blanks: [],
+                        options: [
+                            { text: '#FF0000', correct: true, explanation: '.value mengambil nilai asli dari Enum member.' },
+                            { text: 'MERAH', correct: false, explanation: '.name mengambil nama, .value mengambil nilai.' },
+                            { text: 'Warna.MERAH', correct: false, explanation: 'Gunakan .value untuk dapat nilai.' },
+                            { text: '0', correct: false, explanation: 'Nilai adalah "#FF0000", bukan indeks.' }
+                        ],
+                        explanation: 'Enum member memiliki .value untuk mengambil nilai dan .name untuk nama.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">from</span> <span class="syntax-builtin">typing</span> <span class="syntax-keyword">import</span> <span class="syntax-function">Optional</span>\n\n<span class="syntax-builtin">nama</span>: <span class="syntax-function">Optional</span>[____] = <span class="syntax-string">"Budi"</span>`,
+                        codePlain: 'from typing import Optional\n\nnama: Optional[?] = "Budi"',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'str', correct: true, explanation: 'Optional[str] berarti bisa str atau None.' },
+                            { text: 'None', correct: false, explanation: 'Optional[str] menerima str, None adalah nilainya.' },
+                            { text: 'string', correct: false, explanation: 'Gunakan str (lowercase).' },
+                            { text: 'Optional', correct: false, explanation: 'Optional membutuhkan tipe dalam brackets.' }
+                        ],
+                        explanation: 'Optional[str] adalah type hint yang berarti "str atau None".'
+                    }
+                ]
+            },
+            {
+                level: 18,
+                title: "Abstract Classes & Type Hints",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">from</span> <span class="syntax-builtin">abc</span> <span class="syntax-keyword">import</span> <span class="syntax-function">ABC</span>, <span class="syntax-function">abstractmethod</span>\n\n<span class="syntax-keyword">class</span> <span class="syntax-function">Shape</span>(____):\n    <span class="function">@abstractmethod</span>\n    <span class="syntax-keyword">def</span> <span class="syntax-function">area</span>(self): <span class="syntax-keyword">pass</span>`,
+                        codePlain: 'from abc import ABC, abstractmethod\n\nclass ?(ABC):\n    @abstractmethod\n    def area(self): pass',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'ABC', correct: true, explanation: 'Class yang inherit ABC menjadi abstract class.' },
+                            { text: 'abstract', correct: false, explanation: 'ABC adalah nama class-nya.' },
+                            { text: 'Interface', correct: false, explanation: 'Python tidak punya keyword Interface.' },
+                            { text: 'Base', correct: false, explanation: 'Gunakan ABC dari module abc.' }
+                        ],
+                        explanation: 'Abstract Base Class (ABC) adalah class yang tidak bisa diinstansiasi langsung.'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">from</span> <span class="syntax-builtin">typing</span> <span class="syntax-keyword">import</span> <span class="syntax-function">Union</span>\n\n<span class="syntax-builtin">x</span>: <span class="syntax-function">Union</span>[<span class="syntax-function">int</span>, <span class="syntax-function">str</span>] = <span class="syntax-string">"hello"</span>\n<span class="syntax-keyword">print</span>(type(x).__name__)`,
+                        codePlain: 'from typing import Union\n\nx: Union[int, str] = "hello"\nprint(type(x).__name__)',
+                        blanks: [],
+                        options: [
+                            { text: 'str', correct: true, explanation: 'Union[int, str] menerima integer atau string, "hello" adalah string.' },
+                            { text: 'int', correct: false, explanation: 'Nilai "hello" adalah string.' },
+                            { text: 'Union', correct: false, explanation: 'Union adalah type hint, type(x) memberi tipe aktual.' },
+                            { text: 'Error', correct: false, explanation: 'Kode ini valid.' }
+                        ],
+                        explanation: 'Union[int, str] adalah type hint yang berarti "int atau str".'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">from</span> <span class="syntax-builtin">collections.abc</span> <span class="syntax-keyword">import</span> <span class="syntax-function">Iterable</span>\n\n<span class="syntax-keyword">def</span> <span class="syntax-function">cek_iterable</span>(obj):\n    <span class="syntax-keyword">return</span> <span class="syntax-function">isinstance</span>(obj, ____)`,
+                        codePlain: 'from collections.abc import Iterable\n\ndef cek_iterable(obj):\n    return isinstance(obj, ?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'Iterable', correct: true, explanation: 'isinstance(obj, Iterable) memeriksa apakah obj bisa diiterasi.' },
+                            { text: 'Iterator', correct: false, explanation: 'Iterator adalah objek yang sudah di-iterate.' },
+                            { text: 'list', correct: false, explanation: 'list hanya satu tipe iterable.' },
+                            { text: 'Iter', correct: false, explanation: 'Gunakan Iterable dengan I besar.' }
+                        ],
+                        explanation: 'Iterable adalah abstract base class untuk objek yang bisa diiterasi.'
+                    }
+                ]
+            },
+            {
+                level: 19,
+                title: "Advanced Modules",
+                questions: [
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">import</span> <span class="syntax-function">collections</span>\n\n<span class="syntax-builtin">data</span> = [<span class="syntax-string">"a"</span>, <span class="syntax-string">"b"</span>, <span class="syntax-string">"a"</span>, <span class="syntax-string">"c"</span>, <span class="syntax-string">"b"</span>]\n<span class="syntax-builtin">hitung</span> = <span class="syntax-function">Counter</span>(data)\n<span class="syntax-keyword">print</span>(hitung[<span class="syntax-string">"a"</span>])`,
+                        codePlain: 'import collections\n\ndata = ["a", "b", "a", "c", "b"]\nhitung = Counter(data)\nprint(hitung["a"])',
+                        blanks: [],
+                        options: [
+                            { text: '2', correct: true, explanation: 'Counter menghitung kemunculan - "a" muncul 2 kali.' },
+                            { text: '1', correct: false, explanation: '"a" muncul di indeks 0 dan 2.' },
+                            { text: '3', correct: false, explanation: 'Total elemen ada 5, "a" hanya 2.' },
+                            { text: 'Error', correct: false, explanation: 'Counter valid di Python.' }
+                        ],
+                        explanation: 'Counter dari collections menghitung kemunculan setiap elemen.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">import</span> <span class="syntax-function">re</span>\n\n<span class="syntax-builtin">text</span> = <span class="syntax-string">"Harga: 100000"</span>\n<span class="syntax-builtin">angka</span> = re.<span class="syntax-function">findall</span>(____, text)\n<span class="syntax-keyword">print</span>(angka)`,
+                        codePlain: 'import re\n\ntext = "Harga: 100000"\nangka = re.findall(?, text)\nprint(angka)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: r'\\d+', correct: true, explanation: 'r"\\d+" mencocokkan satu atau lebih digit.' },
+                            { text: '"\\d+"', correct: false, explanation: 'Gunakan raw string r"..." untuk regex.' },
+                            { text: '[0-9]', correct: false, explanation: 'Bisa tapi \\d+ lebih singkat untuk satu atau lebih.' },
+                            { text: 'number', correct: false, explanation: 'Gunakan pattern regex yang benar.' }
+                        ],
+                        explanation: 'Regex \\d+ mencocokkan satu atau lebih karakter digit (0-9).'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-keyword">import</span> <span class="syntax-function">hashlib</span>\n\n<span class="syntax-builtin">s</span> = <span class="syntax-string">"hello"</span>\n<span class="syntax-builtin">h</span> = <span class="syntax-function">sha256</span>(s.<span class="syntax-function">encode</span>()).<span class="syntax-function">hexdigest</span>()\n<span class="syntax-keyword">print</span>(len(h))`,
+                        codePlain: 'import hashlib\n\ns = "hello"\nh = sha256(s.encode()).hexdigest()\nprint(len(h))',
+                        blanks: [],
+                        options: [
+                            { text: '64', correct: true, explanation: 'SHA256 menghasilkan 64 karakter hexadecimal.' },
+                            { text: '32', correct: false, explanation: '32 byte = 64 karakter hex.' },
+                            { text: '16', correct: false, explanation: 'SHA256 menghasilkan 256 bit = 32 byte.' },
+                            { text: '128', correct: false, explanation: 'hexdigest mengubah 32 byte ke 64 karakter.' }
+                        ],
+                        explanation: 'SHA-256 menghasilkan hash 256 bit, yang ditampilkan sebagai 64 karakter hexadecimal.'
+                    }
+                ]
+            },
+            {
+                level: 20,
+                title: "Advanced Concepts",
+                questions: [
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">import</span> <span class="syntax-function">sqlite3</span>\n\n<span class="syntax-builtin">conn</span> = <span class="syntax-function">sqlite3</span>.<span class="syntax-function">connect</span>(____)\n<span class="syntax-builtin">c</span> = conn.cursor()\n<span class="syntax-builtin">c</span>.<span class="syntax-function">execute</span>(<span class="syntax-string">"CREATE TABLE test (x TEXT)"</span>)`,
+                        codePlain: 'import sqlite3\n\nconn = sqlite3.connect(?)\nc = conn.cursor()\nc.execute("CREATE TABLE test (x TEXT)")',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: ':memory:', correct: true, explanation: ':memory: membuat database SQLite di RAM (tidak ke file).' },
+                            { text: '"database.db"', correct: false, explanation: 'Ini akan membuat file database.' },
+                            { text: 'temp', correct: false, explanation: ':memory: yang benar untuk in-memory database.' },
+                            { text: 'RAM', correct: false, explanation: 'Gunakan :memory: dengan titik dua.' }
+                        ],
+                        explanation: ':memory: membuat database SQLite sementara di memori (tidak persistent).'
+                    },
+                    {
+                        type: "predict_output",
+                        code: `<span class="syntax-builtin">data</span> = [<span class="syntax-number">1</span>, <span class="syntax-number">2</span>, <span class="syntax-number">3</span>, <span class="syntax-number">4</span>, <span class="syntax-number">5</span>]\n<span class="syntax-builtin">result</span> = <span class="syntax-function">list</span>(<span class="syntax-function">filter</span>(<span class="syntax-keyword">lambda</span> x: x > <span class="syntax-number">3</span>, data))\n<span class="syntax-keyword">print</span>(result)`,
+                        codePlain: 'data = [1, 2, 3, 4, 5]\nresult = list(filter(lambda x: x > 3, data))\nprint(result)',
+                        blanks: [],
+                        options: [
+                            { text: '[4, 5]', correct: true, explanation: 'filter() mengembalikan elemen yang memenuhi kondisi x > 3.' },
+                            { text: '[1, 2, 3]', correct: false, explanation: 'Ini elemen yang <= 3.' },
+                            { text: '[1, 2, 3, 4, 5]', correct: false, explanation: 'filter menerapkan kondisi.' },
+                            { text: 'Error', correct: false, explanation: 'filter() valid di Python.' }
+                        ],
+                        explanation: 'filter(function, iterable) mengembalikan elemen yang function-nya mengembalikan True.'
+                    },
+                    {
+                        type: "fill_blank",
+                        code: `<span class="syntax-keyword">from</span> <span class="syntax-builtin">functools</span> <span class="syntax-keyword">import</span> <span class="syntax-function">reduce</span>\n\n<span class="syntax-builtin">data</span> = [<span class="syntax-number">1</span>, <span class="syntax-number">2</span>, <span class="syntax-number">3</span>, <span class="syntax-number">4</span>]\n<span class="syntax-builtin">hasil</span> = <span class="syntax-function">reduce</span>(<span class="syntax-keyword">lambda</span> a, b: a <span class="syntax-operator">+</span> b, data)\n<span class="syntax-keyword">print</span>(____)`,
+                        codePlain: 'from functools import reduce\n\ndata = [1, 2, 3, 4]\nhasil = reduce(lambda a, b: a + b, data)\nprint(?)',
+                        blanks: [{ index: 0, placeholder: '?' }],
+                        options: [
+                            { text: 'hasil', correct: true, explanation: 'reduce menjumlahkan semua elemen: 1+2+3+4 = 10.' },
+                            { text: 'data', correct: false, explanation: 'Gunakan variabel hasil untuk menampilkan.' },
+                            { text: '10', correct: false, explanation: 'Gunakan variabel hasil, bukan hardcode.' },
+                            { text: 'sum(data)', correct: false, explanation: 'reduce menghitung 1+2+3+4=10, hasil ada di variabel.' }
+                        ],
+                        explanation: 'reduce() menerapkan fungsi secara kumulatif ke semua elemen dalam iterable.'
+                    }
+                ]
+            }
+        ];
+
+        let currentLevel = 1;
+        let currentQuestion = 0;
+        let currentQuestionData = null;
+        let lives = 3;
+        let score = 0;
+        let answered = false;
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem('pycode_puzzle_progress');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    currentLevel = data.level || 1;
+                    currentQuestion = data.question || 0;
+                    lives = data.lives || 3;
+                    score = data.score || 0;
+                }
+            } catch (e) {
+                console.log('Gagal memuat progress');
+            }
+        }
+
+        function saveProgress() {
+            try {
+                const data = {
+                    level: currentLevel,
+                    question: currentQuestion,
+                    lives: lives,
+                    score: score
+                };
+                localStorage.setItem('pycode_puzzle_progress', JSON.stringify(data));
+            } catch (e) {
+                console.log('Gagal menyimpan progress');
+            }
+        }
+
+        function shuffleOptions(options) {
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            return options;
+        }
+
+        function getLevelData() {
+            return levels[currentLevel - 1];
+        }
+
+        function updateUI() {
+            document.getElementById('levelBadge').textContent = `Level ${currentLevel}`;
+            document.getElementById('progressFill').style.width = `${(currentLevel / 20) * 100}%`;
+            
+            const levelData = getLevelData();
+            document.getElementById('questionCounter').textContent = `Soal ${currentQuestion + 1}/${levelData.questions.length}`;
+            
+            document.querySelector('.code-filename').textContent = `level_${currentLevel}.py`;
+
+            const hearts = document.querySelectorAll('.heart');
+            hearts.forEach((heart, idx) => {
+                heart.classList.toggle('lost', idx >= lives);
+            });
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const levelData = getLevelData();
+            const question = levelData.questions[currentQuestion];
+            currentQuestionData = question;
+            
+            let codeHTML = question.code;
+            if (question.blanks && question.blanks.length > 0) {
+                question.blanks.forEach((blank, idx) => {
+                    const placeholder = blank.placeholder || '?';
+                    codeHTML = codeHTML.replace('____', `<span class="blank" data-blank="${idx}">_____</span>`);
+                });
+            }
+            
+            document.getElementById('codeDisplay').innerHTML = codeHTML;
+            document.getElementById('explanation').classList.add('hidden');
+            
+            const shuffledOptions = shuffleOptions([...question.options]);
+            
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+            
+            shuffledOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.innerHTML = `<span>${opt.text}</span>`;
+                btn.onclick = () => checkAnswer(opt, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedOption, btnElement) {
+            if (answered) return;
+            answered = true;
+            
+            const buttons = document.querySelectorAll('.option');
+            buttons.forEach(btn => btn.classList.add('disabled'));
+            
+            const isCorrect = selectedOption.correct;
+            const explanationDiv = document.getElementById('explanation');
+            const headerEl = document.getElementById('explanationHeader');
+            const textEl = document.getElementById('explanationText');
+            
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                score += 10 * currentLevel;
+                headerEl.innerHTML = '✓ Benar!';
+                headerEl.className = 'explanation-header correct';
+            } else {
+                btnElement.classList.add('wrong');
+                lives--;
+                
+                const correctOption = currentQuestionData.options.find(o => o.correct);
+                buttons.forEach(btn => {
+                    if (btn.textContent === correctOption.text) {
+                        btn.classList.add('correct');
+                    }
+                });
+                
+                headerEl.innerHTML = '✗ Salah!';
+                headerEl.className = 'explanation-header wrong';
+            }
+            
+            textEl.textContent = selectedOption.explanation;
+            explanationDiv.classList.remove('hidden');
+            
+            saveProgress();
+            
+            if (lives <= 0) {
+                setTimeout(() => showGameOver(), 1500);
+            }
+        }
+
+        function nextQuestion() {
+            const levelData = getLevelData();
+            currentQuestion++;
+            
+            if (currentQuestion >= levelData.questions.length) {
+                currentLevel++;
+                currentQuestion = 0;
+                
+                if (currentLevel > 20) {
+                    showVictory();
+                    return;
+                }
+            }
+            
+            saveProgress();
+            updateUI();
+            renderQuestion();
+        }
+
+        function showGameOver() {
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = score;
+        }
+
+        function showVictory() {
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('victoryScreen').classList.remove('hidden');
+            document.getElementById('victoryScore').textContent = score;
+        }
+
+        function restartGame() {
+            currentLevel = 1;
+            currentQuestion = 0;
+            lives = 3;
+            score = 0;
+            answered = false;
+            
+            localStorage.removeItem('pycode_puzzle_progress');
+            
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('victoryScreen').classList.add('hidden');
+            document.getElementById('gameArea').classList.remove('hidden');
+            
+            saveProgress();
+            updateUI();
+            renderQuestion();
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+
+        loadProgress();
+        updateUI();
+        renderQuestion();
+    </script>
+</body>
+</html>
